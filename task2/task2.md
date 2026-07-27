@@ -1,12 +1,10 @@
 # Debugging a Flaky Multi-Step Agent Pipeline
 
-## 1. Reproduce & Classify First
-Before touching code, separate the three failure modes — they have different root causes:
+## 1. Identify First
+Before touching code, separate the three failure modes, they have different root causes:
 - **Timeouts** → usually upstream latency, retry storms, or unbounded loops
 - **Malformed output** → usually parsing/schema drift between steps
 - **Silent wrong-data success** → the most dangerous; usually bad context passed between steps, stale cache, or a tool returning defaults on failure
-
-> Rule: never debug all three at once. Triage which one is happening *this run* before investigating.
 
 ## 2. Check Observability Basics First
 - [ ] Are all steps logged with **step name, input hash, output hash, latency, token count**?
@@ -20,19 +18,28 @@ If any of these are missing, **stop debugging and add them first**. You can't fi
 1. Full trace for a **failed run** (step-by-step, with timestamps)
 2. Full trace for a **successful run** with the same/similar input (diff the two)
 3. Raw LLM responses (pre-parsing) for the failing step
-4. Tool/API response logs — status codes, latency, payload size
+4. Tool/API response logs - status codes, latency, payload size
 5. System/infra metrics: memory, concurrency, rate-limit headers
-6. Any retry/backoff logs — retries often mask the real error
+6. Any retry/backoff logs - retries often mask the real error
 
 ## 4. Isolate the Failure Point
 Work backward from the bad output:
 
 Final Output (bad)
-↑ diff against expected
+
+↑ 
+
+diff against expected
+
+
 Step N input ← was this correct?
+
 ↑
+
 Step N-1 output ← was THIS correct?
+
 ↑
+
 ... repeat until you find the first step where output ≠ expected
 
 The first step where input was correct but output was wrong is your root cause.
